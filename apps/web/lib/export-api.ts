@@ -1,4 +1,5 @@
 import { API_URL } from './api-client';
+import { formatError } from './format-error';
 import type { LayoutMeta } from './editor-api';
 
 export type ExportFormat = 'pptx' | 'pdf' | 'html';
@@ -20,7 +21,7 @@ export async function startExport(deckId: string, format: ExportFormat): Promise
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error((err as { error?: string }).error ?? `Export failed (${res.status})`);
+    throw new Error(formatError(err) || `Export failed (${res.status})`);
   }
   return res.json() as Promise<{ exportJobId: string }>;
 }

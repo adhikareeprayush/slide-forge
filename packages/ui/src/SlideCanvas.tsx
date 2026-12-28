@@ -77,12 +77,25 @@ export const SlideCanvas = memo(function SlideCanvas({
     '--sf-primary': mergedTheme.primaryColor,
     '--sf-spacing': mergedTheme.spacing,
     '--sf-radius': mergedTheme.borderRadius,
-    '--sf-slot-image-bg': '#e8e0d4',
-    '--sf-slot-muted': '#9a948c',
+    '--sf-slot-image-bg': 'color-mix(in srgb, var(--sf-primary) 12%, #e8e0d4)',
+    '--sf-slot-muted': 'color-mix(in srgb, var(--sf-color) 55%, transparent)',
   } as CSSProperties;
 
   const slide = (
     <div style={canvasStyle} data-slide-id={layout.id}>
+      {hasBackgroundImage && (
+        <div
+          aria-hidden
+          style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 5,
+            background:
+              'linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.45) 100%)',
+            pointerEvents: 'none',
+          }}
+        />
+      )}
       {orderedSlots.map((slot) => (
         <SlotRenderer
           key={slot.id}

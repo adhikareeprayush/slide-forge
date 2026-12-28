@@ -7,6 +7,7 @@ import { getLayout } from '../services/layout-registry';
 import { generateSlotContent, generateImagePrompt } from '../services/prompt';
 import { resolveSlideImage } from '../services/image-resolve';
 import { imageJobs } from '../db/schema';
+import { formatZodError } from '../utils/errors';
 
 export const slidesRouter: IRouter = Router();
 
@@ -21,7 +22,7 @@ slidesRouter.patch('/:slideId', async (req, res) => {
     .safeParse(req.body);
 
   if (!body.success) {
-    res.status(400).json({ error: body.error.flatten() });
+    res.status(400).json({ error: formatZodError(body.error) });
     return;
   }
 

@@ -27,11 +27,12 @@ export function startExportWorker(): Worker<ExportJobData> {
 
       const buffer = await runExport(deckId, format);
       const filename = `${deckId}-${randomUUID()}.${EXT[format]}`;
-      const downloadUrl = await uploadExport(buffer, filename, MIME[format]!);
+      const { downloadUrl, storageKey } = await uploadExport(buffer, filename, MIME[format]!);
 
       await setExportJobStatus(exportJobId, {
         status: 'completed',
         downloadUrl,
+        storageKey,
       });
 
       return downloadUrl;

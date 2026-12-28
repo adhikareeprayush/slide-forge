@@ -1,36 +1,74 @@
+/* Hallmark · macrostructure: Workbench · tone: technical/utilitarian · anchor hue: cobalt 258 */
+/* Hallmark · pre-emit critique: P5 H4 E5 S4 R4 V5 */
+
 :root {
-  /* Light-table / projection booth palette */
-  --sf-ink: #0c0b0a;
-  --sf-ink-soft: #1a1814;
-  --sf-paper: #f4efe6;
-  --sf-paper-dim: #e8e0d4;
-  --sf-amber: #d4a054;
-  --sf-signal: #3d9b8f;
-  --sf-muted: #6b6560;
-  --sf-faint: #9a948c;
-  --sf-border: rgba(12, 11, 10, 0.1);
-  --sf-border-light: rgba(244, 239, 230, 0.12);
+  /* Cobalt — cool deep-slate ink, cobalt primary, restrained teal for live status */
+  --sf-ink: #0a0e17;
+  --sf-ink-soft: #0f1626;
+  --sf-paper: #eef2fb;
+  --sf-paper-dim: #c7d0e4;
+
+  /* Primary accent kept under the historical --sf-amber name (now cobalt) */
+  --sf-amber: #6b9bff;
+  --sf-amber-deep: #3f6ad8;
+  --sf-signal: #2dd4bf;
+
+  --sf-muted: #8a96ad;
+  --sf-faint: #5e6b82;
+
+  --sf-border: rgba(231, 238, 252, 0.08);
+  --sf-border-light: rgba(231, 238, 252, 0.1);
+  --sf-border-strong: rgba(231, 238, 252, 0.2);
 
   --sf-bg: var(--sf-ink);
-  --sf-bg-elevated: #141210;
+  --sf-bg-elevated: #111a2c;
+  --sf-bg-card: #14203a;
+
   --sf-text: var(--sf-paper);
-  --sf-text-muted: #b8b0a6;
+  --sf-text-muted: #9aa6bd;
+  --sf-text-faint: var(--sf-faint);
+
   --sf-primary: var(--sf-amber);
+  --sf-primary-dim: var(--sf-amber-deep);
   --sf-accent: var(--sf-signal);
 
-  --sf-font-display: var(--font-display), 'Instrument Serif', Georgia, serif;
-  --sf-font-body: var(--font-body), 'DM Sans', system-ui, sans-serif;
-  --sf-font-mono: ui-monospace, 'SF Mono', monospace;
+  --sf-success: #34d399;
+  --sf-danger: #f87171;
 
-  --sf-radius: 4px;
-  --sf-shadow: 0 32px 64px -16px rgba(0, 0, 0, 0.65);
-  --sf-beam: radial-gradient(ellipse 70% 45% at 50% 0%, rgba(212, 160, 84, 0.14), transparent 70%);
+  --sf-font-display: var(--font-display), 'Space Grotesk', system-ui, sans-serif;
+  --sf-font-body: var(--font-body), 'Inter', system-ui, sans-serif;
+  --sf-font-mono: var(--font-mono), 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+  --sf-slide-body: var(--font-slide-body), 'DM Sans', system-ui, sans-serif;
+  --sf-slide-display: var(--font-slide-display), 'Fraunces', Georgia, serif;
+  --sf-mono: var(--sf-font-mono);
+
+  --sf-radius: 12px;
+  --sf-radius-sm: 8px;
+
+  --sf-space-2xs: 0.25rem;
+  --sf-space-xs: 0.5rem;
+  --sf-space-sm: 0.75rem;
+  --sf-space-md: 1rem;
+  --sf-space-lg: 1.5rem;
+  --sf-space-xl: 2.5rem;
+  --sf-space-2xl: 4rem;
+  --sf-space-3xl: 6rem;
+
+  --sf-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --sf-ease-in: cubic-bezier(0.5, 0, 0.75, 0);
+  --sf-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --sf-shadow: 0 28px 70px -28px rgba(2, 6, 18, 0.85);
+  --sf-shadow-glow: 0 0 0 1px var(--sf-border-strong), 0 24px 60px -30px rgba(63, 106, 216, 0.5);
+  --sf-beam: radial-gradient(ellipse 60% 50% at 50% -5%, rgba(107, 155, 255, 0.16), transparent 70%);
+  --sf-grid: linear-gradient(rgba(231, 238, 252, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(231, 238, 252, 0.035) 1px, transparent 1px);
 }
 
 html,
 body {
   max-width: 100vw;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -38,12 +76,14 @@ body {
   background: var(--sf-bg);
   font-family: var(--sf-font-body);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 * {
   box-sizing: border-box;
   padding: 0;
   margin: 0;
+  min-width: 0;
 }
 
 a {
@@ -61,6 +101,7 @@ a {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
@@ -68,7 +109,7 @@ a {
 @keyframes sf-fade-up {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -82,7 +123,7 @@ a {
     opacity: 1;
   }
   50% {
-    opacity: 0.4;
+    opacity: 0.35;
   }
 }
 
@@ -92,5 +133,21 @@ a {
   }
   100% {
     transform: translateX(100%);
+  }
+}
+
+@keyframes sf-stream {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scaleX(0.6);
+    transform-origin: left;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scaleX(1);
+    transform-origin: left;
   }
 }

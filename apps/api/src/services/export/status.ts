@@ -29,7 +29,7 @@ export async function getExportJobStatus(jobId: string): Promise<ExportJobStatus
 
 export async function setExportJobStatus(
   jobId: string,
-  patch: Partial<Pick<ExportJobStatus, 'status' | 'downloadUrl' | 'error'>>,
+  patch: Partial<Pick<ExportJobStatus, 'status' | 'downloadUrl' | 'storageKey' | 'error'>>,
 ): Promise<void> {
   const current = await getExportJobStatus(jobId);
   if (!current) return;

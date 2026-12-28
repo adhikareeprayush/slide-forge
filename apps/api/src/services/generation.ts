@@ -103,7 +103,12 @@ export async function runGenerationPipeline(
 
     await completeGeneration(jobId, deckId);
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Generation failed';
+    const message =
+      err instanceof Error
+        ? err.message
+        : typeof err === 'string'
+          ? err
+          : 'Generation failed';
     await db
       .update(generationJobs)
       .set({ status: 'failed', error: message, completedAt: new Date() })

@@ -158,20 +158,47 @@ export const SlotRenderer = memo(function SlotRenderer({
         <ul
           style={{
             margin: 0,
-            paddingLeft: '1.15em',
+            padding: 0,
             width: '100%',
-            lineHeight: 1.65,
-            fontSize: fluidFontSize('list', displayItems.length),
-            color: 'var(--sf-color, inherit)',
-            fontFamily: 'var(--sf-font-family, inherit)',
-            ...(overlay ? overlayTextStyle : {}),
-            ...textClampStyle(maxLinesForType('list', displayItems.length)),
+            listStyle: 'none',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '0.55em',
           }}
         >
           {displayItems.length > 0 ? (
-            displayItems.map((item, i) => <li key={i}>{item}</li>)
+            displayItems.map((item, i) => (
+              <li
+                key={i}
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: '0.65em',
+                  lineHeight: 1.55,
+                  fontSize: fluidFontSize('list', displayItems.length),
+                  color: 'var(--sf-color, inherit)',
+                  fontFamily: 'var(--sf-font-family, inherit)',
+                  ...(overlay ? overlayTextStyle : {}),
+                }}
+              >
+                <span
+                  aria-hidden
+                  style={{
+                    flexShrink: 0,
+                    width: '0.45em',
+                    height: '0.45em',
+                    marginTop: '0.55em',
+                    borderRadius: '50%',
+                    background: 'var(--sf-primary, #3d9b8f)',
+                  }}
+                />
+                <span style={textClampStyle(maxLinesForType('list', displayItems.length))}>
+                  {item}
+                </span>
+              </li>
+            ))
           ) : (
-            <li style={{ listStyle: 'none', marginLeft: '-1.15em', opacity: 0.5 }}>Add bullet points…</li>
+            <li style={{ opacity: 0.5, fontSize: fluidFontSize('list') }}>Add bullet points…</li>
           )}
         </ul>
       </div>
@@ -245,8 +272,9 @@ export const SlotRenderer = memo(function SlotRenderer({
                     height: `${Math.max((value / max) * 100, 4)}%`,
                     minHeight: 4,
                     maxHeight: '100%',
-                    background: 'var(--sf-primary, #3d9b8f)',
+                    background: `linear-gradient(180deg, color-mix(in srgb, var(--sf-primary) 80%, white) 0%, var(--sf-primary, #3d9b8f) 100%)`,
                     borderRadius: 'var(--sf-radius, 4px) 4px 0 0',
+                    boxShadow: '0 -2px 8px color-mix(in srgb, var(--sf-primary) 30%, transparent)',
                   }}
                 />
                 <span

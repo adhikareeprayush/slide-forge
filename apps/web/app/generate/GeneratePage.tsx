@@ -10,6 +10,7 @@ import {
   startGeneration,
   type GenerationEvent,
 } from '../../lib/ws-client';
+import { formatError, isNetworkError } from '../../lib/format-error';
 import {
   deckNeedsRefresh,
   fetchDeckClient,
@@ -33,6 +34,7 @@ export function GeneratePage() {
   const [slideCount, setSlideCount] = useState(7);
   const [phase, setPhase] = useState<'idle' | 'generating' | 'done' | 'error'>('idle');
   const [error, setError] = useState('');
+  const [networkError, setNetworkError] = useState(false);
   const [slides, setSlides] = useState<LiveSlide[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [scale, setScale] = useState(0.5);
@@ -40,6 +42,7 @@ export function GeneratePage() {
   const slidesRef = useRef<LiveSlide[]>([]);
   const topicRef = useRef('');
   const stageRef = useRef<HTMLDivElement>(null);
+  const streamActiveRef = useRef(false);
 
   useEffect(() => {
     slidesRef.current = slides;
@@ -121,6 +124,7 @@ export function GeneratePage() {
     }
 
     if (event.type === 'generation_complete') {
+      streamActiveRef.current = false;
       deckIdRef.current = event.deckId;
       setPhase('done');
 
@@ -138,7 +142,9 @@ export function GeneratePage() {
     }
 
     if (event.type === 'error') {
-      setError(event.message);
+      streamActiveRef.current = false;
+      setError(formatError(event.message));
+      setNetworkError(false);
       setPhase('error');
     }
   }, [router, buildDeckFromLiveSlides]);
@@ -149,15 +155,32 @@ export function GeneratePage() {
 
     setPhase('generating');
     setError('');
+    setNetworkError(false);
     setSlides([]);
     setActiveIndex(0);
+    streamActiveRef.current = true;
 
     try {
       const { jobId, deckId } = await startGeneration({ topic, slideCount, tone });
       deckIdRef.current = deckId;
-      connectGenerationSocket(jobId, handleEvent);
+      const ws = connectGenerationSocket(jobId, handleEvent, () => {
+        if (!streamActiveRef.current) return;
+        streamActiveRef.current = false;
+        setNetworkError(true);
+        setError('Lost connection to the generation stream.');
+        setPhase('error');
+      });
+      ws.onclose = () => {
+        if (!streamActiveRef.current) return;
+        streamActiveRef.current = false;
+        setNetworkError(true);
+        setError('Generation connection closed unexpectedly.');
+        setPhase('error');
+      };
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to start generation');
+      streamActiveRef.current = false;
+      setNetworkError(isNetworkError(err));
+      setError(formatError(err));
       setPhase('error');
     }
   };
@@ -273,9 +296,11 @@ export function GeneratePage() {
       {phase === 'error' && (
         <main className={styles.idle}>
           <p className={styles.error}>{error}</p>
-          <p className={styles.errorHint}>
-            Make sure the API is running: <code>pnpm --filter api dev</code>
-          </p>
+          {networkError && (
+            <p className={styles.errorHint}>
+              Make sure the API is running: <code>pnpm --filter api dev</code>
+            </p>
+          )}
           <button type="button" className={styles.submitBtn} onClick={() => setPhase('idle')}>
             Try again
           </button>

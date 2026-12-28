@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import Link from 'next/link';
-import { SlideCanvas, getDeckTheme } from '@slideforge/ui';
+import { SlideCanvas, getDeckTheme, DECK_THEME_LIST } from '@slideforge/ui';
 import type { Deck } from '../../../lib/api-client';
 import {
   clearStashedDeck,
@@ -22,6 +22,7 @@ import {
   type LayoutMeta,
 } from '../../../lib/editor-api';
 import { startExport, waitForExport, type ExportFormat } from '../../../lib/export-api';
+import { formatError } from '../../../lib/format-error';
 import styles from './editor.module.css';
 
 interface EditorProps {
@@ -167,7 +168,7 @@ export function Editor({ initialDeck }: EditorProps) {
       if (job.status === 'failed') throw new Error(job.error ?? 'Export failed');
       if (job.downloadUrl) window.open(job.downloadUrl, '_blank');
     } catch (err) {
-      setExportError(err instanceof Error ? err.message : 'Export failed');
+      setExportError(formatError(err));
     } finally {
       setExporting(null);
     }
@@ -193,16 +194,24 @@ export function Editor({ initialDeck }: EditorProps) {
           onChange={(e) => setTitle(e.target.value)}
           aria-label="Deck title"
         />
-        <select
-          className={styles.themeSelect}
-          value={theme}
-          onChange={(e) => setTheme(e.target.value)}
-          aria-label="Theme"
-        >
-          {['default', 'minimal', 'bold', 'dark', 'corporate'].map((t) => (
-            <option key={t} value={t}>{t}</option>
+        <div className={styles.themeGroup} role="group" aria-label="Theme">
+          {DECK_THEME_LIST.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              className={`${styles.themeSwatch} ${theme === preset.id ? styles.themeSwatchActive : ''}`}
+              onClick={() => setTheme(preset.id)}
+              title={preset.name}
+              aria-label={preset.name}
+              aria-pressed={theme === preset.id}
+            >
+              <span
+                className={styles.themeSwatchColor}
+                style={{ background: preset.swatch ?? preset.background }}
+              />
+            </button>
           ))}
-        </select>
+        </div>
         <button type="button" className={styles.toolBtn} onClick={undo} title="Undo (⌘Z)">Undo</button>
         <button type="button" className={styles.toolBtn} onClick={redo} title="Redo">Redo</button>
         <button
@@ -248,7 +257,18 @@ export function Editor({ initialDeck }: EditorProps) {
               onClick={() => setActiveIndex(i)}
             >
               <span className={styles.thumbNum}>{i + 1}</span>
-              <span className={styles.thumbLabel}>{slide.layout?.name ?? slide.layoutId}</span>
+              <div className={styles.thumbPreview}>
+                {slide.layout ? (
+                  <SlideCanvas
+                    layout={slide.layout}
+                    slotData={slide.slotData}
+                    theme={themePreset}
+                    scale={0.09}
+                  />
+                ) : (
+                  <span className={styles.thumbPlaceholder}>—</span>
+                )}
+              </div>
             </button>
           ))}
         </aside>

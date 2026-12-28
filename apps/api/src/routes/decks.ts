@@ -7,6 +7,7 @@ import { decks, slides, generationJobs } from '../db/schema';
 import { getExportQueue } from '../queues/export.queue';
 import { createExportJob } from '../services/export/status';
 import type { ExportFormat } from '../services/export/types';
+import { formatZodError } from '../utils/errors';
 
 export const decksRouter: IRouter = Router();
 
@@ -84,7 +85,7 @@ decksRouter.patch('/:id', async (req, res) => {
     .object({ title: z.string().optional(), theme: z.string().optional() })
     .safeParse(req.body);
   if (!body.success) {
-    res.status(400).json({ error: body.error.flatten() });
+    res.status(400).json({ error: formatZodError(body.error) });
     return;
   }
 

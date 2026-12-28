@@ -1,3 +1,5 @@
+import { formatError } from './format-error';
+
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 export const WS_URL = process.env.NEXT_PUBLIC_WS_URL ?? 'ws://localhost:4000';
 
@@ -14,7 +16,7 @@ export type GenerationEvent =
   | { type: 'slide_content_ready'; slideIndex: number; slideId: string; slots: Record<string, string | string[]> }
   | { type: 'image_ready'; slideIndex: number; slideId: string; slotId: string; url: string }
   | { type: 'generation_complete'; deckId: string }
-  | { type: 'error'; message: string };
+  | { type: 'error'; message: string | Record<string, unknown> };
 
 export interface GenerateResponse {
   deckId: string;
@@ -35,7 +37,7 @@ export async function startGeneration(body: {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error((err as { error?: string }).error ?? `Generation failed (${res.status})`);
+    throw new Error(formatError(err) || `Generation failed (${res.status})`);
   }
   return res.json() as Promise<GenerateResponse>;
 }
